@@ -52,7 +52,10 @@ class Wav2Vec2CTCModel(BaseASRModelMixin):
         for lang in languages:
             new_lang = (
                 BASE_LANGS_2_MMS.get(lang, None) or "eng"
-                if len(lang.split('-')[0]) == 2
+                if (
+                    '-' in lang
+                    and len(lang.split('-')[0]) == 2
+                )
                 else lang
             )
             if lang != "eng" and new_lang == "eng":
