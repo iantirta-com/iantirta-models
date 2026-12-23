@@ -45,25 +45,53 @@ class Wav2Vec2CTCModel(BaseASRModelMixin):
     ) -> list[str] | None:
         if languages is None:
             return None
+        if not languages:
+            return []
+
+        if not logger:
+            logger = self.logger
+        
 
         from .languages import BASE_LANGS_2_MMS
 
-        new_langs = []
+        get_lang = BASE_LANGS_2_MMS.get
+        new_langs: list[str] = []
+        append = new_langs.append
+
         for lang in languages:
-            new_lang = (
-                BASE_LANGS_2_MMS.get(lang, None) or "eng"
-                if (
-                    '-' in lang
-                    and len(lang.split('-')[0]) == 2
+            if not isinstance(lang, str):
+                logger.debug(
+                    "Invalid lang type (%s): ``%r``. "
+                    "Requesting falling back to ``eng``.",
+                    type(lang).__name__,
+                    lang,
                 )
-                else lang
-            )
-            if lang != "eng" and new_lang == "eng":
-                (logger or self.logger).debug(
-                    f"Failed to get lang of: ``{lang}``. "
-                    "Requesting falling back to ``eng``."
-                )
-            new_langs.append(new_lang)
+                append('eng')
+                continue
+            n = len(lang)
+            if (n == 2 or (n > 2 and lang[2] == "-")) and lang[0] != "-" and lang[1] != "-":
+                mapped = get_lang(lang)
+                if not mapped:
+                    if n > 2:
+                        mapped = get_lang(lang[:2])
+                    if not mapped:
+                        lower_lang = lang.lower()
+                        if lower_lang != lang:
+                            mapped = get_lang(lower_lang) or (
+                                get_lang(lower_lang[:2]) if n > 2 else None
+                            )
+    
+                if mapped:
+                    append(mapped)
+                else:
+                    logger.debug(
+                        "Failed to get lang of: ``%s``. "
+                        "Requesting falling back to ``eng``.",
+                        lang,
+                    )
+                    append('eng')
+            else:
+                append(lang)
 
         assert len(new_langs) == len(languages)
 

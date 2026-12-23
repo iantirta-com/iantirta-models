@@ -109,6 +109,23 @@ class TestQwenASRModel:
         final_text = self.model.fix_word_repetation(text)
         assert final_text == expected
 
+    @pytest.mark.parametrize(
+        ("lang", "expected"), [
+            ('zh', 'cmn-script_simplified'),
+            ('zh-tw', 'cmn-script_simplified'),
+            ('zh-cn', 'cmn-script_simplified'),
+            ('id', 'ind'),
+            ('sw', 'eng'),
+            ('no', 'eng'),
+            ('ind', 'ind'),
+            ('cmn-script_simplified', 'cmn-script_simplified'),
+            ('en', 'eng')
+        ]
+    )
+    def test_qwen_mms_force_aligner(self, lang, expected, use_model_qwen):
+        with patch.object(self.model.force_aligner, '_align'):
+            pass
+
 
 class TestMMSASRModel:
     """
@@ -173,5 +190,5 @@ if __name__ == "__main__":
     sys.exit(pytest.main([
         '-v', '-s',
         '--log-cli-level=DEBUG',
-        __file__ + "::TestQwenASRModel::test_qwen_fix_repeat"
+        __file__ + '::TestMMSASRModel::test_mms_normalization_language'
     ]))
