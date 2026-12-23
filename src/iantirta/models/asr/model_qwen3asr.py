@@ -265,11 +265,16 @@ class Qwen3ASRModel(BaseASRModelMixin):
         """
         Actually align given audio
         """
-        languages = self.force_aligner._normalize_languages(languages)
+        new_languages = self.force_aligner._normalize_languages(languages)
+        self.logger.debug(
+            'ForceAlign Languages Original: %r\n'
+            'into: %r',
+            languages, new_languages
+        )
         return self.force_aligner._align(
             wavs=wavs,
             references=references,
-            languages=languages
+            languages=new_languages
         )
 
     def detect_text_lang(self, ref: str) -> str:
