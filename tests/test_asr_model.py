@@ -143,7 +143,8 @@ class TestMMSASRModel:
             ('sw', 'eng'),
             ('no', 'eng'),
             ('ind', 'ind'),
-            ('cmn-script_simplified', 'cmn-script_simplified')
+            ('cmn-script_simplified', 'cmn-script_simplified'),
+            ('en', 'eng')
         ]
     )
     def test_mms_normalization_language(self, use_model_mms, lang, expected):

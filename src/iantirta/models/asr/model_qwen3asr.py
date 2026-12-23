@@ -265,6 +265,7 @@ class Qwen3ASRModel(BaseASRModelMixin):
         """
         Actually align given audio
         """
+        languages = self.force_aligner._normalize_languages(languages)
         return self.force_aligner._align(
             wavs=wavs,
             references=references,
